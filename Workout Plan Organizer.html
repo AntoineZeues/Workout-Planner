@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#222" />
+  <title>My Workout App</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #222;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .day {
+      padding: 1rem;
+    }
+    h2 {
+      border-bottom: 2px solid #444;
+      padding-bottom: 0.5rem;
+    }
+    .exercise {
+      background: #1e1e1e;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .exercise label {
+      flex: 1;
+    }
+    .timer {
+      margin-top: 1rem;
+      text-align: center;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      background: #0d6efd;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    button:disabled {
+      background: #555;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <header id="dayTitle"></header>
+  <div class="day" id="dayContent"></div>
+  <div class="timer">
+    <div id="timerDisplay">Rest Timer: 0s</div>
+    <button id="startTimer">Start 60s Rest</button>
+  </div>
+  <script>
+    const workouts = {
+      Monday: [
+        'Warm-Up: 5 min jumping jacks + arm swings',
+        'Standard Push-Ups (4 × 12–15)',
+        'Diamond Push-Ups (3 × 8–12)',
+        'Incline Push-Ups (3 × 15)',
+        'Plank-to-Push-Up (3 × 10)',
+        'Plank Hold (3 × 40 sec)'
+      ],
+      Tuesday: [
+        'Warm-Up: 5 min jogging in place',
+        'Inverted Rows under table (4 × 8–12)',
+        'Superman Hold (3 × 30 sec)',
+        'Reverse Snow Angels (3 × 12)',
+        'Doorway Bicep Curls (3 × 10–12)',
+        'Side Plank (3 × 20–30 sec each side)'
+      ],
+      Wednesday: [
+        'Warm-Up: 5 min shadowboxing',
+        'Push-Up Punches (3 × 10 each arm)',
+        'Plank (3 × 1 min)',
+        'Flutter Kicks (3 × 30 reps)',
+        'Mountain Climbers (3 × 30 reps)',
+        'Forearm Plank to Side Plank (3 × 6 each side)'
+      ],
+      Thursday: 'Monday',
+      Friday: 'Tuesday',
+      Saturday: [
+        'Warm-Up: 5 min jogging in place',
+        'Sit-Ups (3 × 15–20)',
+        'Bicycle Crunches (3 × 20 reps)',
+        'Leg Raises (3 × 12–15)',
+        'Side Plank with Hip Dips (3 × 12 each side)',
+        'Hollow Body Hold (3 × 20–30 sec)'
+      ]
+    };
+
+    const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+    const dayTitle = document.getElementById('dayTitle');
+    const dayContent = document.getElementById('dayContent');
+
+    function getWorkout(day) {
+      const w = workouts[day];
+      if (Array.isArray(w)) return w;
+      return workouts[w]; // for repeat days
+    }
+
+    const exercises = getWorkout(todayName);
+    dayTitle.textContent = todayName + ' Workout';
+
+    exercises.forEach((ex, idx) => {
+      const div = document.createElement('div');
+      div.className = 'exercise';
+      const label = document.createElement('label');
+      label.textContent = ex;
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = localStorage.getItem(todayName + idx) === 'true';
+      checkbox.addEventListener('change', () => {
+        localStorage.setItem(todayName + idx, checkbox.checked);
+      });
+      div.appendChild(label);
+      div.appendChild(checkbox);
+      dayContent.appendChild(div);
+    });
+
+    // Timer logic
+    let timer = 0;
+    let interval;
+    document.getElementById('startTimer').addEventListener('click', () => {
+      timer = 60;
+      document.getElementById('startTimer').disabled = true;
+      interval = setInterval(() => {
+        document.getElementById('timerDisplay').textContent = 'Rest Timer: ' + timer + 's';
+        timer--;
+        if (timer < 0) {
+          clearInterval(interval);
+          document.getElementById('startTimer').disabled = false;
+          document.getElementById('timerDisplay').textContent = 'Rest Timer: 0s';
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
